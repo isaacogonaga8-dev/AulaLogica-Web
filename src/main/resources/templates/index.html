@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AulaLógica WEB - Aprende a Programar en C++ y Java</title>
+    <style>
+        :root {
+            --bg: #181a1f; --sidebar: #21252b; --card: #282c34;
+            --green: #2ecc71; --blue: #3498db; --orange: #e67e22;
+            --yellow: #f1c40f; --text: #f8fafc; --muted: #abb2bf; --border: #3e4451;
+        }
+        * { box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+        body { background: var(--bg); color: var(--text); margin: 0; display: flex; flex-direction: column; min-height: 100vh; }
+        header {
+            background: var(--sidebar); padding: 14px 28px; border-bottom: 1px solid var(--border);
+            display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+        }
+        .brand { font-size: 1.45rem; font-weight: bold; color: var(--green); cursor: pointer; }
+        nav { display: flex; flex-wrap: wrap; gap: 6px; }
+        nav button {
+            background: transparent; border: 1px solid transparent; color: var(--text);
+            padding: 8px 12px; border-radius: 6px; cursor: pointer; font-size: 0.92rem;
+        }
+        nav button:hover, nav button.active { background: var(--green); color: #000; font-weight: bold; }
+        .auth-controls { display: flex; align-items: center; gap: 8px; }
+        .btn-login { background: transparent; border: 1px solid var(--muted); color: #fff; padding: 7px 14px; border-radius: 6px; cursor: pointer; }
+        .btn-reg { background: var(--green); border: none; color: #000; font-weight: bold; padding: 7px 14px; border-radius: 6px; cursor: pointer; }
+        .section { display: none; flex: 1; }
+        .section.active { display: flex; }
+        .layout-split { display: flex; width: 100%; }
+        aside { width: 340px; background: var(--sidebar); padding: 20px; border-right: 1px solid var(--border); flex-shrink: 0; max-height: calc(100vh - 65px); overflow-y: auto; }
+        .progress-card { background: linear-gradient(135deg, #2980b9, #3498db); padding: 15px; border-radius: 8px; margin-bottom: 15px; color: #fff; }
+        .parcial-tabs { display: flex; gap: 8px; margin-bottom: 15px; }
+        .parcial-btn { flex: 1; padding: 10px; border-radius: 6px; border: 1px solid var(--green); background: transparent; color: #fff; font-weight: bold; cursor: pointer; }
+        .parcial-btn.active { background: var(--green); color: #000; }
+        .ex-item { padding: 10px 12px; border-radius: 8px; margin-bottom: 6px; cursor: pointer; transition: 0.2s; font-size: 0.92rem; }
+        .ex-item:hover { background: var(--card); }
+        .ex-item.active { background: var(--green); color: #000; font-weight: bold; }
+        .ex-item.active small { color: #111; }
+        .ex-item small { display: block; color: var(--muted); font-weight: normal; margin-top: 2px; font-size: 0.78rem; }
+        main { flex: 1; padding: 35px; max-width: 1000px; margin: 0 auto; }
+        .header-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 15px; }
+        .badge { padding: 6px 18px; border-radius: 20px; font-weight: bold; font-size: 0.85rem; color: #000; background: var(--yellow); }
+        .badge.done { background: var(--green); color: #fff; }
+        .code-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 20px; margin: 25px 0; }
+        .lang-card { background: #111317; border-radius: 8px; overflow: hidden; border: 1px solid var(--border); }
+        .lang-header { padding: 10px 15px; font-weight: bold; color: #fff; font-size: 0.95rem; }
+        .lang-cpp { background: var(--blue); }
+        .lang-java { background: var(--orange); }
+        .lang-card pre { margin: 0; padding: 15px; font-family: 'Consolas', monospace; font-size: 0.9rem; color: #e5c07b; overflow-x: auto; line-height: 1.45; }
+        .learn-box { background: var(--card); padding: 20px; border-radius: 8px; border-left: 4px solid var(--blue); margin-top: 20px; line-height: 1.6; }
+        .solve-box { background: var(--card); padding: 25px; border-radius: 8px; border: 1px solid var(--green); margin-top: 20px; }
+        input[type="text"], input[type="password"] { padding: 10px 14px; border-radius: 6px; border: 1px solid var(--border); background: #111317; color: #fff; font-size: 1rem; }
+        .btn-green { background: var(--green); color: #000; border: none; padding: 11px 22px; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 0.95rem; }
+        .btn-outline { background: transparent; border: 1px solid var(--muted); color: #fff; padding: 11px 22px; border-radius: 6px; cursor: pointer; margin-right: 10px; font-size: 0.95rem; }
+        .container-box { max-width: 950px; margin: 30px auto; padding: 0 20px; width: 100%; }
+        .card { background: var(--card); padding: 20px; border-radius: 8px; margin-bottom: 15px; border: 1px solid var(--border); }
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.75); justify-content: center; align-items: center; z-index: 100; }
+        .modal-box { background: var(--card); padding: 30px; border-radius: 10px; width: 360px; display: flex; flex-direction: column; gap: 14px; border: 1px solid var(--border); }
+        @media (max-width: 850px) { .layout-split { flex-direction: column; } aside { width: 100%; max-height: none; } .code-grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="brand" onclick="irASeccion('inicio', 'nav-inicio')">AulaLógica <span style="font-size: 0.8rem; color: var(--muted);">WEB</span></div>
+        <nav>
+            <button id="nav-inicio" class="active" onclick="showTab('inicio', this)">Inicio</button>
+            <button id="nav-modulos" onclick="showTab('modulos', this)">Módulos</button>
+            <button id="nav-practicas" onclick="showTab('practicas', this)">Ejercicios (50)</button>
+            <button id="nav-retos" onclick="showTab('retos', this)">Lecciones & Retos</button>
+            <button id="nav-glosario" onclick="showTab('glosario', this)">Conceptos</button>
+            <button id="nav-equipo" onclick="showTab('equipo', this)">Equipo</button>
+        </nav>
+        <div class="auth-controls" id="auth-bar">
+            <span th:if="${usuarioActual == null}" style="color: var(--muted); font-size: 0.85rem;">Modo Invitado</span>
+            <button th:if="${usuarioActual == null}" class="btn-login" onclick="abrirAuth('login')">Iniciar sesión</button>
+            <button th:if="${usuarioActual == null}" class="btn-reg" onclick="abrirAuth('registro')">Registrarse</button>
+            <span th:if="${usuarioActual != null}" style="color: var(--green); font-weight: bold;" th:text="'Hola, ' + ${usuarioActual}"></span>
+            <button th:if="${usuarioActual != null}" class="btn-login" onclick="cerrarSesion()">Cerrar sesión</button>
+        </div>
+    </header>
+    <!-- SECCIÓN 1: INICIO COMPLETO -->
+    <div id="inicio" class="section active">
+        <div style="max-width: 1050px; margin: 40px auto; padding: 0 25px; width: 100%;">
+            <div style="text-align: center; padding: 30px 20px; background: linear-gradient(180deg, rgba(46,204,113,0.08) 0%, rgba(24,26,31,0) 100%); border-radius: 14px; border: 1px solid var(--border);">
+                <span style="background: rgba(46,204,113,0.15); color: var(--green); padding: 6px 16px; border-radius: 20px; font-size: 0.85rem; font-weight: bold;">
+                    UNIVERSIDAD TÉCNICA DE AMBATO • INGENIERÍA EN SOFTWARE
+                </span>
+                <h1 style="font-size: 2.5rem; margin: 18px 0 14px 0; line-height: 1.2;">
+                    Domina la lógica y da el salto a <span style="color: var(--green);">C++ y Java</span>
+                </h1>
+                <p style="color: var(--muted); font-size: 1.15rem; max-width: 720px; margin: 0 auto 28px auto; line-height: 1.6;">
+                    <strong>AulaLógica Web</strong> te guía desde tu primer razonamiento lógico hasta tus primeras líneas de código estructurado y orientado a objetos. Practica libremente o crea una cuenta opcional para guardar tu progreso.
+                </p>
+
+                <div style="display: flex; justify-content: center; gap: 15px; flex-wrap: wrap; margin-bottom: 35px;">
+                    <button class="btn-green" style="padding: 13px 26px; font-size: 1rem;" onclick="abrirAuth('registro')">Registrarse gratis ↗</button>
+                    <button class="btn-outline" style="padding: 13px 26px; font-size: 1rem; border-color: var(--green);" onclick="irASeccion('retos', 'nav-retos')">Probar reto en vivo ↗</button>
+                    <button class="btn-outline" style="padding: 13px 26px; font-size: 1rem;" onclick="irAEjercicios(1)">Explorar 50 Ejercicios</button>
+                </div>
+
+                <div style="border-top: 1px solid var(--border); padding-top: 22px; max-width: 780px; margin: 0 auto;">
+                    <div style="font-size: 0.78rem; text-transform: uppercase; letter-spacing: 1.5px; color: var(--muted); margin-bottom: 15px;">
+                        Equipo de Desarrollo / Integrantes
+                    </div>
+                    <div style="display: flex; justify-content: center; gap: 25px; flex-wrap: wrap;">
+                        <div style="display: flex; align-items: center; gap: 12px; background: var(--card); padding: 10px 18px; border-radius: 8px; border: 1px solid var(--border);">
+                            <span style="background: #3e4451; color: #fff; font-weight: bold; padding: 8px 10px; border-radius: 6px; font-size: 0.9rem;">JT</span>
+                            <div style="text-align: left;">
+                                <div style="font-weight: bold; font-size: 0.95rem;">Julio Terán</div>
+                                <small style="color: var(--muted); font-size: 0.8rem;">Desarrollo Java / Web</small>
+                            </div>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 12px; background: var(--card); padding: 10px 18px; border-radius: 8px; border: 1px solid var(--blue);">
+                            <span style="background: var(--blue); color: #fff; font-weight: bold; padding: 8px 10px; border-radius: 6px; font-size: 0.9rem;">IO</span>
+                            <div style="text-align: left;">
+                                <div style="font-weight: bold; font-size: 0.95rem;">Isac Ogonaga</div>
+                                <small style="color: var(--muted); font-size: 0.8rem;">Pruebas y Documentación</small>
+                            </div>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 12px; background: var(--card); padding: 10px 18px; border-radius: 8px; border: 1px solid var(--border);">
+                            <span style="background: #3e4451; color: #fff; font-weight: bold; padding: 8px 10px; border-radius: 6px; font-size: 0.9rem;">SB</span>
+                            <div style="text-align: left;">
+                                <div style="font-weight: bold; font-size: 0.95rem;">Steven Betancourt</div>
+                                <small style="color: var(--muted); font-size: 0.8rem;">Análisis y Coordinación</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 22px; margin-top: 30px;">
+                <div class="card" style="border-left: 4px solid var(--orange); margin: 0;">
+                    <h3 style="color: var(--orange); margin-top: 0;">🎯 ¿Por qué creamos AulaLógica Web? (El Problema)</h3>
+                    <p style="color: var(--muted); line-height: 1.65; margin-bottom: 0;">
+                        Al iniciar la carrera, muchos estudiantes enfrentan una barrera al pasar del razonamiento cotidiano a la sintaxis estricta de lenguajes compilados. Memorizar código sin comprender el flujo <strong>Entrada → Proceso → Salida</strong> genera frustración, errores silenciosos (como divisiones enteras o desbordamiento de índices) y dificultad al migrar hacia la Programación Orientada a Objetos.
+                    </p>
+                </div>
+                <div class="card" style="border-left: 4px solid var(--green); margin: 0;">
+                    <h3 style="color: var(--green); margin-top: 0;">🚀 Nuestra Propuesta de Valor</h3>
+                    <p style="color: var(--muted); line-height: 1.65; margin-bottom: 0;">
+                        Creamos un entorno práctico y guiado donde cada ejercicio incluye un botón <strong>"Aprender"</strong> que explica el razonamiento antes de resolverlo, acompañado de una comparativa directa entre <strong>C++ y Java</strong>. Permite practicar sin barreras en modo invitado o registrarse opcionalmente para llevar el control de avance por parcial.
+                    </p>
+                </div>
+            </div>
+
+            <div class="card" style="margin-top: 25px; border-top: 3px solid var(--blue);">
+                <h3 style="color: var(--blue); margin-top: 0;">🧭 Metodología Aplicada</h3>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 18px; margin-top: 15px;">
+                    <div style="background: #181a1f; padding: 16px; border-radius: 8px; border: 1px solid var(--border);">
+                        <strong style="color: var(--green); display: block; margin-bottom: 6px;">1. Comprensión Lógica (EPS)</strong>
+                        <span style="color: var(--muted); font-size: 0.9rem;">Aplicamos la metodología de Análisis → Diseño → Codificación → Prueba antes de escribir código.</span>
+                    </div>
+                    <div style="background: #181a1f; padding: 16px; border-radius: 8px; border: 1px solid var(--border);">
+                        <strong style="color: var(--blue); display: block; margin-bottom: 6px;">2. Aprendizaje Comparativo</strong>
+                        <span style="color: var(--muted); font-size: 0.9rem;">Contrastamos la sintaxis de C++ y Java lado a lado para afianzar tipos de datos, condicionales y ciclos.</span>
+                    </div>
+                    <div style="background: #181a1f; padding: 16px; border-radius: 8px; border: 1px solid var(--border);">
+                        <strong style="color: var(--orange); display: block; margin-bottom: 6px;">3. Práctica Validada</strong>
+                        <span style="color: var(--muted); font-size: 0.9rem;">50 ejercicios interactivos con límite de 3 intentos, pistas inmediatas y validación en servidor Java.</span>
+                    </div>
+                    <div style="background: #181a1f; padding: 16px; border-radius: 8px; border: 1px solid var(--border);">
+                        <strong style="color: var(--yellow); display: block; margin-bottom: 6px;">4. Arquitectura MVC</strong>
+                        <span style="color: var(--muted); font-size: 0.9rem;">Desarrollado bajo enfoque iterativo usando Java 21 LTS, Spring Boot 3, Thymeleaf y Maven.</span>
+                    </div>
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; margin-top: 25px;">
+                <div class="card" style="margin: 0; display: flex; flex-direction: column; justify-content: space-between;">
+                    <div>
+                        <span style="color: var(--green); font-size: 0.85rem; font-weight: bold;">MÓDULOS 1 AL 3 • 25 EJERCICIOS</span>
+                        <h3 style="margin: 8px 0;">Primer Parcial: Fundamentos</h3>
+                        <p style="color: var(--muted); font-size: 0.95rem; line-height: 1.5;">
+                            Algoritmos, diagramas de flujo, variables primitivas, operadores aritméticos y lógicos, condicionales y bucles en C++ y Java.
+                        </p>
+                    </div>
+                    <button class="btn-green" style="width: 100%; margin-top: 15px;" onclick="irAEjercicios(1)">Ir al Parcial 1 →</button>
+                </div>
+                <div class="card" style="margin: 0; display: flex; flex-direction: column; justify-content: space-between;">
+                    <div>
+                        <span style="color: var(--blue); font-size: 0.85rem; font-weight: bold;">MÓDULOS 4 AL 6 • 25 EJERCICIOS</span>
+                        <h3 style="margin: 8px 0;">Segundo Parcial: POO y Estructuras</h3>
+                        <p style="color: var(--muted); font-size: 0.95rem; line-height: 1.5;">
+                            Clases, objetos, métodos con retorno y void, lectura/escritura de archivos, arreglos y colecciones (ArrayList vs. LinkedList).
+                        </p>
+                    </div>
+                    <button class="btn-outline" style="width: 100%; margin-top: 15px; border-color: var(--blue);" onclick="irAEjercicios(2)">Ir al Parcial 2 →</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- SECCIÓN 2: EJERCICIOS (PARCIAL 1 Y PARCIAL 2) -->
+    <div id="practicas" class="section">
+        <div class="layout-split">
+            <aside>
+                <div class="progress-card">
+                    <h4 style="margin:0 0 5px 0;">Mi Progreso</h4>
+                    <span id="contador-progreso" style="font-size: 0.9rem;" th:text="${#sets.size(completados)} + ' / 50 ejercicios completados'">0 / 50 ejercicios completados</span>
+                    <div style="font-size: 0.78rem; margin-top: 4px; opacity: 0.9;"
+                         th:text="${usuarioActual != null} ? 'Guardando en cuenta: ' + ${usuarioActual} : 'Modo invitado (Inicia sesión para guardar)'"></div>
+                </div>
+                <div class="parcial-tabs">
+                    <button class="parcial-btn active" id="btn-p1" onclick="filtrarParcial(1)">Parcial 1 (25)</button>
+                    <button class="parcial-btn" id="btn-p2" onclick="filtrarParcial(2)">Parcial 2 (25)</button>
+                </div>
+                <div th:each="p, stat : ${practicas}"
+                     th:class="'ex-item parcial-item-' + ${p.parcial} + (${stat.index == 0} ? ' active' : '')"
+                     th:style="${p.parcial == 1} ? 'display:block' : 'display:none'"
+                     th:onclick="'seleccionarEjercicio(' + ${stat.index} + ', this)'">
+                    <span th:text="${p.id} + '. ' + ${p.titulo}"></span>
+                    <small th:text="${p.unidad} + ' • ' + ${p.dificultad}"></small>
+                </div>
+            </aside>
+
+            <main>
+                <div th:each="p, stat : ${practicas}"
+                     th:id="'ej-detalle-' + ${stat.index}"
+                     th:style="${stat.index == 0} ? 'display:block' : 'display:none'">
+                    <div style="color: var(--muted); font-size: 0.85rem; margin-bottom: 10px;"
+                         th:text="'Parcial ' + ${p.parcial} + ' / ' + ${p.unidad} + ' / ' + ${p.titulo}"></div>
+                    <div class="header-row">
+                        <div>
+                            <h1 style="margin-top: 0; margin-bottom: 8px;" th:text="${p.titulo}"></h1>
+                            <p style="color: var(--muted); margin: 0 0 8px 0;" th:text="'Unidad: ' + ${p.unidad} + '   |   Dificultad: ' + ${p.dificultad}"></p>
+                        </div>
+                        <span th:class="'badge ' + (${#sets.contains(completados, p.id)} ? 'done' : '')"
+                              th:id="'badge-' + ${p.id}"
+                              th:text="${#sets.contains(completados, p.id)} ? 'Completado' : 'Pendiente'">Pendiente</span>
+                    </div>
+                    <p style="font-size: 1.05rem; line-height: 1.6; margin-top: 15px;" th:text="'Enunciado: ' + ${p.enunciado}"></p>
+                    <div style="margin: 20px 0;">
+                        <button class="btn-outline" th:onclick="'toggleExplicacion(' + ${p.id} + ')'">Aprender</button>
+                        <button class="btn-green" th:onclick="'focusResolver(' + ${p.id} + ')'">Resolver Ejercicio</button>
+                    </div>
+                    <div style="color: var(--muted); font-size: 0.9rem;" th:id="'intentos-' + ${p.id}">Intentos 0/3</div>
+                    <div class="learn-box" th:id="'aprender-' + ${p.id}">
+                        <strong style="color: var(--blue);">💡 Explicación Lógica:</strong>
+                        <p style="margin-bottom: 0;" th:text="${p.explicacionAprender}"></p>
+                    </div>
+                    <div class="code-grid">
+                        <div class="lang-card">
+                            <div class="lang-header lang-cpp">Código C++</div>
+                            <pre th:text="${p.codigoCpp}"></pre>
+                        </div>
+                        <div class="lang-card">
+                            <div class="lang-header lang-java">Código Java</div>
+                            <pre th:text="${p.codigoJava}"></pre>
+                        </div>
+                    </div>
+                    <div class="solve-box">
+                        <h3 style="margin-top: 0; color: var(--green);">Tu respuesta</h3>
+                        <p th:text="${p.preguntaReto}"></p>
+                        <input type="text" th:id="'resp-' + ${p.id}" placeholder="Escribe tu respuesta..." style="width: 280px;">
+                        <button class="btn-green" th:onclick="'validar(' + ${p.id} + ')'">Responder</button>
+                        <p th:id="'msg-' + ${p.id}" style="font-weight: bold; margin-top: 12px; margin-bottom: 0;"></p>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+    <!-- SECCIÓN 3: MÓDULOS -->
+    <div id="modulos" class="section">
+        <div class="container-box">
+            <h2>Módulos del Curso (Parcial 1 y Parcial 2)</h2>
+            <div class="card" th:each="m : ${modulos}">
+                <h3 style="color: var(--green); margin-top:0;" th:text="${m.titulo}"></h3>
+                <p th:text="${m.explicacion}"></p>
+                <pre style="background:#111317; padding:12px; border-radius:6px; color:#38bdf8;" th:text="${m.ejemploCodigo}"></pre>
+            </div>
+        </div>
+    </div>
+
+    <!-- SECCIÓN 4: LECCIONES Y RETOS SEPARADOS POR TIPO Y PARCIAL -->
+    <div id="retos" class="section">
+        <div class="container-box">
+            <h2>Lecciones & Retos por Tema (Parcial 1 y Parcial 2)</h2>
+            <p style="color: var(--muted); margin-top: -8px;">Elige si deseas estudiar las <strong>Lecciones</strong> de cada tema o resolver los <strong>Retos (Verdadero / Falso)</strong>, y filtra por parcial:</p>
+
+            <div class="parcial-tabs" style="max-width: 520px; margin-bottom: 10px;">
+                <button class="parcial-btn active" id="tipo-btn-LECCION" onclick="cambiarTipoLR('LECCION')">📘 Lecciones por Tema (12)</button>
+                <button class="parcial-btn" id="tipo-btn-RETO" onclick="cambiarTipoLR('RETO')">⚡ Retos Verdadero/Falso (10)</button>
+            </div>
+
+            <div class="parcial-tabs" style="max-width: 400px;">
+                <button class="parcial-btn active" id="lr-parcial-1" onclick="cambiarParcialLR(1)">Parcial 1</button>
+                <button class="parcial-btn" id="lr-parcial-2" onclick="cambiarParcialLR(2)">Parcial 2</button>
+            </div>
+
+            <div th:each="q : ${preguntas}"
+                 th:class="'card lr-card lr-' + ${q.tipo} + '-' + ${q.parcial}"
+                 th:style="${q.tipo == 'LECCION' and q.parcial == 1} ? 'display:block' : 'display:none'">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <small style="color: var(--blue); font-weight: bold;" th:text="'Parcial ' + ${q.parcial} + ' • ' + ${q.tema}"></small>
+                    <span style="font-size: 0.75rem; padding: 3px 10px; border-radius: 12px; background: #181a1f; color: var(--green);" th:text="${q.tipo}"></span>
+                </div>
+
+                <div th:if="${q.contenidoLeccion != ''}"
+                     style="background: #181a1f; padding: 14px; border-radius: 6px; border-left: 3px solid var(--green); margin: 10px 0; color: #e2e8f0; line-height: 1.55;"
+                     th:text="${q.contenidoLeccion}"></div>
+
+                <p style="margin-top: 8px;"><strong th:text="${q.pregunta}"></strong></p>
+                <div th:each="op, opStat : ${q.opciones}" style="margin: 6px 0;">
+                    <label style="cursor: pointer;">
+                        <input type="radio" th:name="'q-' + ${q.id}" th:value="${opStat.index}" th:data-correcta="${q.indiceCorrecto}" th:data-retro="${q.retroalimentacion}">
+                        <span th:text="${op}"></span>
+                    </label>
+                </div>
+                <p th:id="'retro-' + ${q.id}" style="font-size: 0.9rem; margin-top: 8px; margin-bottom:0;"></p>
+            </div>
+
+            <button class="btn-green" onclick="calificarQuiz()">Comprobar Respuestas</button>
+            <h3 id="puntaje-final" style="color: var(--green); margin-top: 15px;"></h3>
+        </div>
+    </div>
+
+    <!-- SECCIÓN 5: CONCEPTOS / GLOSARIO (PARCIAL 1 Y PARCIAL 2) -->
+    <div id="glosario" class="section">
+        <div class="container-box">
+            <h2>Conceptos Fundamentales (Parcial 1 y Parcial 2 • 24 Términos)</h2>
+            <div class="parcial-tabs" style="max-width: 520px;">
+                <button class="parcial-btn active" id="glos-btn-ALL" onclick="filtrarGlosario('ALL')">Todos (24)</button>
+                <button class="parcial-btn" id="glos-btn-P1" onclick="filtrarGlosario('[P1]')">Parcial 1 (12)</button>
+                <button class="parcial-btn" id="glos-btn-P2" onclick="filtrarGlosario('[P2]')">Parcial 2 (12)</button>
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 15px;">
+                <div class="card glos-card" th:each="entry : ${glosario}" th:data-titulo="${entry.key}">
+                    <h4 style="color: var(--green); margin-top: 0;" th:text="${entry.key}"></h4>
+                    <p style="margin-bottom: 0; color: var(--muted);" th:text="${entry.value}"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- SECCIÓN 6: EQUIPO -->
+    <div id="equipo" class="section">
+        <div class="container-box">
+            <h2>Integrantes y Roles — AulaLógica Web (UTA)</h2>
+            <div class="card">
+                <ul style="line-height: 1.8;">
+                    <li><strong>Betancourt Steven:</strong> Coordinación e integración / Análisis y contenido</li>
+                    <li><strong>Teran Julio:</strong> Desarrollo Java / Web</li>
+                    <li><strong>Ogonaga Isaac:</strong> Pruebas y documentación</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    <!-- MODAL DE INICIO DE SESIÓN / REGISTRO OPCIONAL -->
+    <div class="modal" id="auth-modal">
+        <div class="modal-box">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <h3 id="auth-titulo" style="margin: 0; color: var(--green);">Iniciar sesión</h3>
+                <span style="cursor: pointer; color: var(--muted);" onclick="cerrarAuth()">✖</span>
+            </div>
+            <p style="color: var(--muted); font-size: 0.88rem; margin: 0;">Opcional: crea una cuenta o inicia sesión para guardar tus ejercicios completados.</p>
+            <input type="text" id="auth-user" placeholder="Nombre de usuario">
+            <input type="password" id="auth-pass" placeholder="Contraseña">
+            <button class="btn-green" onclick="enviarAuth()">Continuar</button>
+            <p id="auth-error" style="color: #e74c3c; font-size: 0.85rem; margin: 0; text-align: center;"></p>
+        </div>
+    </div>
+
+    <script th:inline="javascript">
+        const intentosMap = {};
+        const inicialCompletados = /*[[${completados}]]*/ [];
+        const completadosSet = new Set(inicialCompletados);
+        let modoAuth = 'login';
+        let tipoLRActual = 'LECCION';
+        let parcialLRActual = 1;
+
+        function showTab(id, btn) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            btn.classList.add('active');
+        }
+        function irASeccion(id, btnId) { showTab(id, document.getElementById(btnId)); }
+        function irAEjercicios(parcial) { irASeccion('practicas', 'nav-practicas'); filtrarParcial(parcial); }
+
+        function filtrarParcial(num) {
+            document.getElementById('btn-p1').classList.toggle('active', num === 1);
+            document.getElementById('btn-p2').classList.toggle('active', num === 2);
+            document.querySelectorAll('.parcial-item-1').forEach(el => el.style.display = num === 1 ? 'block' : 'none');
+            document.querySelectorAll('.parcial-item-2').forEach(el => el.style.display = num === 2 ? 'block' : 'none');
+            const primero = document.querySelector('.parcial-item-' + num);
+            if (primero) primero.click();
+        }
+
+        function actualizarVistaLR() {
+            document.getElementById('tipo-btn-LECCION').classList.toggle('active', tipoLRActual === 'LECCION');
+            document.getElementById('tipo-btn-RETO').classList.toggle('active', tipoLRActual === 'RETO');
+            document.getElementById('lr-parcial-1').classList.toggle('active', parcialLRActual === 1);
+            document.getElementById('lr-parcial-2').classList.toggle('active', parcialLRActual === 2);
+            document.querySelectorAll('.lr-card').forEach(el => el.style.display = 'none');
+            document.querySelectorAll('.lr-' + tipoLRActual + '-' + parcialLRActual).forEach(el => el.style.display = 'block');
+        }
+        function cambiarTipoLR(tipo) { tipoLRActual = tipo; actualizarVistaLR(); }
+        function cambiarParcialLR(num) { parcialLRActual = num; actualizarVistaLR(); }
+
+        function filtrarGlosario(filtro) {
+            ['ALL', 'P1', 'P2'].forEach(k => document.getElementById('glos-btn-' + k).classList.remove('active'));
+            document.getElementById('glos-btn-' + (filtro === 'ALL' ? 'ALL' : filtro.replace('[','').replace(']',''))).classList.add('active');
+            document.querySelectorAll('.glos-card').forEach(card => {
+                const titulo = card.getAttribute('data-titulo');
+                card.style.display = (filtro === 'ALL' || titulo.startsWith(filtro)) ? 'block' : 'none';
+            });
+        }
+
+        function seleccionarEjercicio(index, el) {
+            document.querySelectorAll('[id^="ej-detalle-"]').forEach(d => d.style.display = 'none');
+            document.getElementById('ej-detalle-' + index).style.display = 'block';
+            document.querySelectorAll('.ex-item').forEach(i => i.classList.remove('active'));
+            el.classList.add('active');
+        }
+        function toggleExplicacion(id) {
+            const box = document.getElementById('aprender-' + id);
+            box.style.display = box.style.display === 'none' ? 'block' : 'none';
+        }
+        function focusResolver(id) { document.getElementById('resp-' + id).focus(); }
+
+        async function validar(id) {
+            intentosMap[id] = (intentosMap[id] || 0);
+            const msg = document.getElementById('msg-' + id);
+            if (intentosMap[id] >= 3 && !completadosSet.has(id)) {
+                msg.style.color = '#e74c3c';
+                msg.innerText = 'Has alcanzado el límite de 3 intentos.';
+                return;
+            }
+            const resp = document.getElementById('resp-' + id).value;
+            const res = await fetch('/api/practica/validar?id=' + id + '&respuesta=' + encodeURIComponent(resp), { method: 'POST' });
+            const data = await res.json();
+            if (!completadosSet.has(id)) {
+                intentosMap[id]++;
+                document.getElementById('intentos-' + id).innerText = 'Intentos ' + intentosMap[id] + '/3';
+            }
+            msg.innerText = data.mensaje;
+            if (data.correcto) {
+                msg.style.color = '#2ecc71';
+                completadosSet.add(id);
+                const badge = document.getElementById('badge-' + id);
+                badge.innerText = 'Completado';
+                badge.classList.add('done');
+                document.getElementById('contador-progreso').innerText = completadosSet.size + ' / 50 ejercicios completados';
+            } else {
+                msg.style.color = '#e74c3c';
+            }
+        }
+
+        function calificarQuiz() {
+            let aciertos = 0, respondidas = 0;
+            for (let i = 1; i <= 22; i++) {
+                const sel = document.querySelector('input[name="q-' + i + '"]:checked');
+                const retroEl = document.getElementById('retro-' + i);
+                if (sel && retroEl) {
+                    respondidas++;
+                    const correcta = sel.getAttribute('data-correcta');
+                    const textoRetro = sel.getAttribute('data-retro');
+                    if (sel.value === correcta) {
+                        aciertos++;
+                        retroEl.style.color = '#2ecc71';
+                        retroEl.innerText = '✔ Correcto. ' + textoRetro;
+                    } else {
+                        retroEl.style.color = '#e74c3c';
+                        retroEl.innerText = '✘ Incorrecto. ' + textoRetro;
+                    }
+                }
+            }
+            document.getElementById('puntaje-final').innerText = 'Aciertos: ' + aciertos + ' de ' + respondidas + ' respondidas';
+        }
+
+        function abrirAuth(modo) {
+            modoAuth = modo;
+            document.getElementById('auth-titulo').innerText = modo === 'login' ? 'Iniciar sesión' : 'Registrarse (Opcional)';
+            document.getElementById('auth-error').innerText = '';
+            document.getElementById('auth-modal').style.display = 'flex';
+        }
+        function cerrarAuth() { document.getElementById('auth-modal').style.display = 'none'; }
+
+        async function enviarAuth() {
+            const u = document.getElementById('auth-user').value;
+            const p = document.getElementById('auth-pass').value;
+            const url = modoAuth === 'login' ? '/api/auth/login' : '/api/auth/registro';
+            const res = await fetch(url + '?username=' + encodeURIComponent(u) + '&password=' + encodeURIComponent(p), { method: 'POST' });
+            const data = await res.json();
+            if (!data.ok) { document.getElementById('auth-error').innerText = data.error; }
+            else { window.location.reload(); }
+        }
+        async function cerrarSesion() {
+            await fetch('/api/auth/logout', { method: 'POST' });
+            window.location.reload();
+        }
+    </script>
+</body>
+</html>
